@@ -19,38 +19,37 @@ export function mountGreeting(name: string) {
   setInterval(update, 60_000);
 }
 
-/** UI only: a submit fires a `chat:submit` event on the form for whatever backend gets wired up. */
+/** Submit searches with the engine selected in Tweaks. */
 export function mountComposer() {
   const form = document.querySelector<HTMLFormElement>(".composer")!;
-  const prompt = form.querySelector("textarea")!;
+  const prompt = form.querySelector<HTMLInputElement>('input[name="prompt"]')!;
   const send = form.querySelector<HTMLButtonElement>(".send")!;
-
-  function fit() {
-    prompt.style.height = "auto";
-    prompt.style.height = `${prompt.scrollHeight}px`;
-    // Scroll only once it hits its max height; below that it just grows.
-    prompt.style.overflowY = prompt.scrollHeight > prompt.clientHeight + 1 ? "auto" : "hidden";
-    send.disabled = prompt.value.trim() === "";
-  }
-
+  const engines: Record<string, string> = {
+    google: "https://www.google.com/search?q=",
+    duckduckgo: "https://duckduckgo.com/?q=",
+    ecosia: "https://www.ecosia.org/search?q=",
+    bing: "https://www.bing.com/search?q=",
+    yahoo: "https://search.yahoo.com/search?p=",
+    brave: "https://search.brave.com/search?q=",
+  };
+  const fit = () => (send.disabled = prompt.value.trim() === "");
   prompt.addEventListener("input", fit);
-  // Ready to type on load where there's a mouse; on a phone that would throw the keyboard up.
   if (matchMedia("(hover: hover) and (pointer: fine)").matches) prompt.focus({ preventScroll: true });
   prompt.addEventListener("keydown", (e) => {
-    // Enter sends, Shift+Enter is a newline; leave Enter alone mid-IME composition.
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    if (e.key === "Enter" && !e.isComposing) {
       e.preventDefault();
       form.requestSubmit();
     }
   });
-
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    const text = prompt.value.trim();
-    if (!text) return;
-    form.dispatchEvent(new CustomEvent("chat:submit", { detail: { text } }));
-    prompt.value = "";
-    fit();
+    const query = prompt.value.trim();
+    if (!query) return;
+    let engine = "google";
+    try { engine = localStorage.getItem("ascii-animals:search-engine") || "google"; }
+    catch { /* Google is the fallback when storage is unavailable. */ }
+    const base = engines[engine] || engines.google;
+    window.location.assign(base + encodeURIComponent(query));
   });
 }
 
