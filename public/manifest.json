@@ -8,5 +8,8 @@
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self' data: https://www.google.com https://*.gstatic.com;"
-  }
+  },
+  "host_permissions": [
+    "https://suggestqueries.google.com/*"
+  ]
 }
