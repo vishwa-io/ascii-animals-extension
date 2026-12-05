@@ -312,118 +312,233 @@ svg { display: block; }
 .send:disabled { background: #333; color: #7c7c7c; cursor: default; }
 
 
-/* ── website shortcuts ────────────────────────────────────────── */
+/* ── Chrome-style website shortcuts ─────────────────────────── */
 .shortcuts {
   display: flex;
-  align-items: flex-start;
   justify-content: center;
-  gap: 12px;
-  width: min(720px, calc(100vw - 32px));
-  margin: 14px auto 0;
-  color: #e8ebf7;
+  align-items: flex-start;
+  width: min(760px, calc(100vw - 32px));
+  margin: 22px auto 0;
+  color: #f4f5fa;
 }
 .shortcut-list {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
 }
 .shortcut-tile {
   position: relative;
-  width: 76px;
-  min-height: 82px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  border-radius: 14px;
+  width: 104px;
+  min-height: 104px;
+  border-radius: 5px;
 }
 .shortcut-link {
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 4px;
-  border-radius: 12px;
-  color: #e8ebf7;
-  text-decoration: none;
-}
-.shortcut-link:hover { background: rgba(255,255,255,0.09); }
-.shortcut-icon {
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(255,255,255,0.16);
-  border-radius: 50%;
-  background: rgba(255,255,255,0.1);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 500;
-}
-.shortcut-name {
-  max-width: 72px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 11px;
-  color: rgba(255,255,255,0.82);
-}
-.shortcut-actions {
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  display: flex;
-  gap: 2px;
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-.shortcut-tile:hover .shortcut-actions,
-.shortcut-tile:focus-within .shortcut-actions { opacity: 1; }
-.shortcut-actions button {
-  width: 19px;
-  height: 19px;
-  padding: 0;
-  border: 1px solid rgba(255,255,255,0.2);
-  border-radius: 50%;
-  background: rgba(12,14,22,0.9);
-  color: #fff;
-  font-size: 11px;
-  cursor: pointer;
-}
-.shortcut-add {
-  flex: none;
-  min-height: 82px;
+  min-height: 104px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 7px;
-  padding: 8px 5px;
+  gap: 9px;
+  padding: 16px 7px 10px;
+  border-radius: 5px;
+  color: #f4f5fa;
+  text-decoration: none;
+}
+.shortcut-link:hover { background: rgba(255,255,255,0.09); }
+.shortcut-icon-wrap {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: rgba(18, 25, 43, 0.92);
+  color: white;
+  font-size: 19px;
+  font-weight: 500;
+}
+.shortcut-icon {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+.shortcut-icon-fallback { font-size: 19px; }
+.shortcut-name {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 12px;
+  line-height: 16px;
+  color: rgba(255,255,255,0.92);
+}
+.shortcut-menu {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  z-index: 4;
+}
+.shortcut-menu-button {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  padding: 0 0 5px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 50%;
+  background: rgba(18,20,29,0.72);
+  color: white;
+  font-size: 21px;
+  line-height: 1;
+  opacity: 0;
+  cursor: pointer;
+}
+.shortcut-tile:hover .shortcut-menu-button,
+.shortcut-tile:focus-within .shortcut-menu-button,
+.shortcut-menu-button[aria-expanded="true"] { opacity: 1; }
+.shortcut-menu-items {
+  position: absolute;
+  top: 28px;
+  right: 0;
+  z-index: 5;
+  width: 150px;
+  padding: 5px;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 9px;
+  background: #292b30;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+}
+.shortcut-menu-items[hidden] { display: none; }
+.shortcut-menu-items button {
+  display: block;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 5px;
   background: transparent;
-  color: rgba(255,255,255,0.78);
+  color: #f5f5f5;
+  text-align: left;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.shortcut-menu-items button:hover { background: rgba(255,255,255,0.1); }
+.shortcut-add {
+  width: 104px;
+  min-height: 104px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 16px 7px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: rgba(255,255,255,0.92);
+  font: inherit;
+  font-size: 12px;
   cursor: pointer;
 }
 .shortcut-add:hover { background: rgba(255,255,255,0.09); }
 .shortcut-add > span:first-child {
-  width: 38px;
-  height: 38px;
+  width: 48px;
+  height: 48px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: rgba(255,255,255,0.12);
-  font-size: 22px;
+  background: rgba(18,25,43,0.92);
+  color: white;
+  font-size: 25px;
+  font-weight: 300;
 }
 .shortcut-add:disabled { opacity: 0.35; cursor: default; }
+
+/* Chrome-like dark Add shortcut / Edit shortcut dialog */
+.shortcut-dialog {
+  width: min(460px, calc(100vw - 48px));
+  max-width: none;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 9px;
+  background: #292a2d;
+  color: #e8eaed;
+  box-shadow: 0 12px 36px rgba(0,0,0,0.5);
+}
+.shortcut-dialog::backdrop { background: rgba(0,0,0,0.48); }
+.shortcut-dialog-form { padding: 20px 19px 16px; }
+.shortcut-dialog-title {
+  margin: 0 0 20px;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.shortcut-dialog-label {
+  display: block;
+  margin: 0 0 7px;
+  color: #bdc1c6;
+  font-size: 12px;
+}
+.shortcut-dialog-input {
+  display: block;
+  width: 100%;
+  height: 36px;
+  box-sizing: border-box;
+  margin: 0 0 19px;
+  padding: 0 10px;
+  border: 1px solid #5f6368;
+  border-bottom: 2px solid #8ab4f8;
+  border-radius: 6px 6px 0 0;
+  outline: none;
+  background: #414247;
+  color: #f1f3f4;
+  font: inherit;
+  font-size: 14px;
+}
+.shortcut-dialog-input:focus { border-color: #8ab4f8; }
+.shortcut-dialog-error {
+  min-height: 15px;
+  margin: -9px 0 8px;
+  color: #f28b82;
+  font-size: 11px;
+}
+.shortcut-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 9px;
+  margin-top: 7px;
+}
+.shortcut-dialog-actions button {
+  min-width: 72px;
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 20px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.shortcut-cancel {
+  border: 1px solid #73777d;
+  background: transparent;
+  color: #c4c7cc;
+}
+.shortcut-done {
+  border: 1px solid #8ab4f8;
+  background: #8ab4f8;
+  color: #202124;
+}
 @media (max-width: 520px) {
-  .shortcuts { gap: 4px; }
+  .shortcuts { width: calc(100vw - 16px); }
   .shortcut-list { gap: 2px; }
-  .shortcut-tile { width: 66px; }
-  .shortcut-actions { opacity: 1; }
+  .shortcut-tile, .shortcut-add { width: 82px; }
+  .shortcut-menu-button { opacity: 1; }
 }
 
 /* ── tweak panel ──────────────────────────────────────────────── */
