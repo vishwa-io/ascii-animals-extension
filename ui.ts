@@ -10,12 +10,18 @@ export function greetingFor(name: string, date = new Date()) {
   return `Still up, ${name}?`;
 }
 
-/** Greet by the time of day, and keep it current if the page stays open. */
-export function mountGreeting(name: string) {
-  const el = document.querySelector<HTMLElement>(".greeting");
-  if (!el) return;
-  const update = () => (el.textContent = greetingFor(name));
+/** Greet by the time of day using the name saved in Tweaks. */
+export function mountGreeting(defaultName: string) {
+  const heading = document.querySelector<HTMLElement>(".greeting");
+  if (!heading) return;
+  const update = () => {
+    let name = defaultName;
+    try { name = localStorage.getItem("ascii-animals:name") || defaultName; }
+    catch { /* Use the default name when storage is unavailable. */ }
+    heading.textContent = greetingFor(name);
+  };
   update();
+  window.addEventListener("ascii-animals:name-change", update);
   setInterval(update, 60_000);
 }
 
