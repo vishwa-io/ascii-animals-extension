@@ -241,6 +241,7 @@ export function mountTweakPanel<T extends Knobs>(
   searchSelect.addEventListener("change", () => {
     try { localStorage.setItem(SEARCH_ENGINE_KEY, searchSelect.value); }
     catch { /* The selected engine still applies for this visit. */ }
+    window.dispatchEvent(new CustomEvent("ascii-animals:search-engine-change"));
   });
   searchRow.append(searchLabel, searchSelect);
   searchSection.append(searchRow);
