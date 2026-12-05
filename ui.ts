@@ -146,7 +146,7 @@ function readShortcuts(): Shortcut[] {
 
 function saveShortcuts(items: Shortcut[]) {
   try { localStorage.setItem(SHORTCUTS_KEY, JSON.stringify(items)); }
-  catch { /* Shortcuts still work for this page session. */ }
+  catch { /* Shortcuts remain available for this page session. */ }
 }
 
 function safeShortcutUrl(value: string): string | null {
@@ -158,7 +158,7 @@ function safeShortcutUrl(value: string): string | null {
   }
 }
 
-/** A compact, editable row of saved website links below the search field. */
+/** Chrome-style shortcut tiles with a native-feeling add/edit dialog. */
 export function mountShortcuts() {
   const host = document.querySelector<HTMLElement>(".shortcuts");
   const list = host?.querySelector<HTMLElement>(".shortcut-list");
@@ -166,6 +166,77 @@ export function mountShortcuts() {
   if (!host || !list || !add) return;
 
   let shortcuts = readShortcuts();
+  let editingId: string | null = null;
+
+  const dialog = document.createElement("dialog");
+  dialog.className = "shortcut-dialog";
+  dialog.innerHTML = `
+    <form class="shortcut-dialog-form" method="dialog">
+      <h2 class="shortcut-dialog-title">Add shortcut</h2>
+      <label class="shortcut-dialog-label" for="shortcut-name-input">Name</label>
+      <input class="shortcut-dialog-input" id="shortcut-name-input" name="name" type="text" maxlength="40" autocomplete="off" required />
+      <label class="shortcut-dialog-label" for="shortcut-url-input">URL</label>
+      <input class="shortcut-dialog-input" id="shortcut-url-input" name="url" type="url" placeholder="https://" autocomplete="url" required />
+      <p class="shortcut-dialog-error" role="alert" aria-live="polite"></p>
+      <div class="shortcut-dialog-actions">
+        <button class="shortcut-cancel" type="button">Cancel</button>
+        <button class="shortcut-done" type="submit">Done</button>
+      </div>
+    </form>`;
+  document.body.append(dialog);
+
+  const dialogForm = dialog.querySelector<HTMLFormElement>(".shortcut-dialog-form")!;
+  const dialogTitle = dialog.querySelector<HTMLElement>(".shortcut-dialog-title")!;
+  const nameInput = dialog.querySelector<HTMLInputElement>("#shortcut-name-input")!;
+  const urlInput = dialog.querySelector<HTMLInputElement>("#shortcut-url-input")!;
+  const error = dialog.querySelector<HTMLElement>(".shortcut-dialog-error")!;
+
+  function openDialog(item?: Shortcut) {
+    editingId = item?.id ?? null;
+    dialogTitle.textContent = item ? "Edit shortcut" : "Add shortcut";
+    nameInput.value = item?.name ?? "";
+    urlInput.value = item?.url ?? "";
+    error.textContent = "";
+    dialog.showModal();
+    requestAnimationFrame(() => nameInput.focus());
+  }
+
+  function closeDialog() {
+    dialog.close();
+    error.textContent = "";
+  }
+
+  dialog.querySelector<HTMLButtonElement>(".shortcut-cancel")!.addEventListener("click", closeDialog);
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) closeDialog();
+  });
+  dialogForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const name = nameInput.value.trim();
+    const url = safeShortcutUrl(urlInput.value);
+    if (!name) {
+      error.textContent = "Enter a name for this shortcut.";
+      nameInput.focus();
+      return;
+    }
+    if (!url) {
+      error.textContent = "Enter a valid URL starting with http:// or https://.";
+      urlInput.focus();
+      return;
+    }
+    if (editingId) {
+      shortcuts = shortcuts.map((item) => item.id === editingId ? { ...item, name, url } : item);
+    } else {
+      if (shortcuts.length >= 12) {
+        error.textContent = "You can add up to 12 shortcuts.";
+        return;
+      }
+      shortcuts.push({ id: `shortcut-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, name, url });
+    }
+    saveShortcuts(shortcuts);
+    render();
+    closeDialog();
+  });
 
   function render() {
     list.replaceChildren();
@@ -178,58 +249,77 @@ export function mountShortcuts() {
       link.href = item.url;
       link.title = item.name;
       link.setAttribute("aria-label", item.name);
-      const icon = document.createElement("span");
+      const iconWrap = document.createElement("span");
+      iconWrap.className = "shortcut-icon-wrap";
+      const icon = document.createElement("img");
       icon.className = "shortcut-icon";
-      icon.textContent = item.name.trim().charAt(0).toUpperCase() || "?";
+      try {
+        const domain = new URL(item.url).hostname;
+        icon.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+      } catch {
+        icon.remove();
+      }
+      icon.alt = "";
+      icon.loading = "lazy";
+      icon.onerror = () => {
+        icon.remove();
+        iconWrap.textContent = item.name.trim().charAt(0).toUpperCase() || "?";
+        iconWrap.classList.add("shortcut-icon-fallback");
+      };
+      iconWrap.append(icon);
       const label = document.createElement("span");
       label.className = "shortcut-name";
       label.textContent = item.name;
-      link.append(icon, label);
+      link.append(iconWrap, label);
 
-      const actions = document.createElement("div");
-      actions.className = "shortcut-actions";
+      const menu = document.createElement("div");
+      menu.className = "shortcut-menu";
+      const menuButton = document.createElement("button");
+      menuButton.type = "button";
+      menuButton.className = "shortcut-menu-button";
+      menuButton.textContent = "⋮";
+      menuButton.setAttribute("aria-label", `Options for ${item.name}`);
+      menuButton.setAttribute("aria-expanded", "false");
+      const menuItems = document.createElement("div");
+      menuItems.className = "shortcut-menu-items";
+      menuItems.hidden = true;
       const edit = document.createElement("button");
       edit.type = "button";
-      edit.textContent = "Edit";
-      edit.setAttribute("aria-label", `Edit ${item.name}`);
-      edit.addEventListener("click", () => {
-        const name = window.prompt("Shortcut name", item.name)?.trim();
-        if (!name) return;
-        const enteredUrl = window.prompt("Website URL", item.url);
-        if (enteredUrl === null) return;
-        const url = safeShortcutUrl(enteredUrl);
-        if (!url) { window.alert("Enter a valid website address starting with http:// or https://."); return; }
-        shortcuts = shortcuts.map((s) => s.id === item.id ? { ...s, name, url } : s);
-        saveShortcuts(shortcuts);
-        render();
-      });
+      edit.textContent = "Edit shortcut";
+      edit.addEventListener("click", () => openDialog(item));
       const remove = document.createElement("button");
       remove.type = "button";
-      remove.textContent = "×";
-      remove.setAttribute("aria-label", `Delete ${item.name}`);
+      remove.textContent = "Remove";
       remove.addEventListener("click", () => {
-        shortcuts = shortcuts.filter((s) => s.id !== item.id);
+        shortcuts = shortcuts.filter((shortcut) => shortcut.id !== item.id);
         saveShortcuts(shortcuts);
         render();
       });
-      actions.append(edit, remove);
-      tile.append(link, actions);
+      menuItems.append(edit, remove);
+      menuButton.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const opening = menuItems.hidden;
+        list.querySelectorAll<HTMLElement>(".shortcut-menu-items").forEach((el) => { el.hidden = true; });
+        list.querySelectorAll<HTMLButtonElement>(".shortcut-menu-button").forEach((el) => el.setAttribute("aria-expanded", "false"));
+        menuItems.hidden = !opening;
+        menuButton.setAttribute("aria-expanded", String(opening));
+      });
+      menu.append(menuButton, menuItems);
+      tile.append(link, menu);
       list.append(tile);
     });
     add.disabled = shortcuts.length >= 12;
   }
 
   add.addEventListener("click", () => {
-    if (shortcuts.length >= 12) return;
-    const name = window.prompt("Shortcut name");
-    if (!name?.trim()) return;
-    const enteredUrl = window.prompt("Website URL (include https://)");
-    if (enteredUrl === null) return;
-    const url = safeShortcutUrl(enteredUrl);
-    if (!url) { window.alert("Enter a valid website address starting with http:// or https://."); return; }
-    shortcuts.push({ id: `shortcut-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, name: name.trim(), url });
-    saveShortcuts(shortcuts);
-    render();
+    if (shortcuts.length < 12) openDialog();
+  });
+
+  document.addEventListener("click", (event) => {
+    if (host.contains(event.target as Node)) return;
+    list.querySelectorAll<HTMLElement>(".shortcut-menu-items").forEach((el) => { el.hidden = true; });
+    list.querySelectorAll<HTMLButtonElement>(".shortcut-menu-button").forEach((el) => el.setAttribute("aria-expanded", "false"));
   });
 
   render();
