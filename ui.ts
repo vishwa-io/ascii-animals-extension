@@ -78,6 +78,7 @@ export function mountComposer() {
 
   const closeSuggestions = () => {
     suggestions.hidden = true;
+    document.querySelector(".stage")?.classList.remove("suggestions-open");
     suggestions.replaceChildren();
     suggestionItems = [];
     activeSuggestion = -1;
@@ -105,6 +106,7 @@ export function mountComposer() {
       suggestions.append(option);
     }
     suggestions.hidden = suggestionItems.length === 0;
+    document.querySelector(".stage")?.classList.toggle("suggestions-open", suggestionItems.length > 0);
   };
   const loadSuggestions = async (query: string) => {
     requestController?.abort();
