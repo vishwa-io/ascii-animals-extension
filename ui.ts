@@ -149,6 +149,7 @@ export function mountComposer() {
   prompt.addEventListener("input", () => {
     fit();
     const query = prompt.value.trim();
+    document.querySelector(".stage")?.classList.toggle("search-focused", query.length > 0);
     clearTimeout(debounceTimer);
     if (query.length < 2) {
       requestController?.abort();
@@ -157,11 +158,7 @@ export function mountComposer() {
     }
     debounceTimer = setTimeout(() => void loadSuggestions(query), 220);
   });
-  prompt.addEventListener("focus", () => document.querySelector(".stage")?.classList.add("search-focused"));
-  prompt.addEventListener("blur", () => {
-    document.querySelector(".stage")?.classList.remove("search-focused");
-    setTimeout(closeSuggestions, 120);
-  });
+  prompt.addEventListener("blur", () => setTimeout(closeSuggestions, 120));
   prompt.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" && suggestionItems.length) {
       e.preventDefault();
