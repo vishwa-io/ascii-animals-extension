@@ -254,17 +254,16 @@ export function mountShortcuts() {
       const icon = document.createElement("img");
       icon.className = "shortcut-icon";
       try {
-        const domain = new URL(item.url).hostname;
-        icon.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+        const site = new URL(item.url);
+        icon.src = `https://www.google.com/s2/favicons?domain_url=${encodeURIComponent(site.origin)}&sz=64`;
       } catch {
         icon.remove();
       }
-      icon.alt = "";
+      icon.alt = `${item.name} icon`;
       icon.loading = "lazy";
       icon.onerror = () => {
+        // Keep the shortcut clean rather than replacing a missing favicon with a letter.
         icon.remove();
-        iconWrap.textContent = item.name.trim().charAt(0).toUpperCase() || "?";
-        iconWrap.classList.add("shortcut-icon-fallback");
       };
       iconWrap.append(icon);
       const label = document.createElement("span");
