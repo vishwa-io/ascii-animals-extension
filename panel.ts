@@ -222,7 +222,7 @@ export function mountTweakPanel<T extends Knobs>(
   searchSelect.setAttribute("aria-label", "Search engine");
   const searchEngines = [
     ["google", "Google"], ["duckduckgo", "DuckDuckGo"], ["ecosia", "Ecosia"],
-    ["bing", "Bing"], ["yahoo", "Yahoo"], ["brave", "Brave Search"],
+    ["bing", "Bing"], ["yahoo", "Yahoo"],
   ];
   for (const [value, label] of searchEngines) {
     const option = el("option", "", label);
