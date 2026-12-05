@@ -114,3 +114,123 @@ export function mountChoices(host: HTMLElement, choices: Choice[], current: stri
   document.fonts?.ready.then(place);
   window.addEventListener("resize", place);
 }
+
+interface Shortcut {
+  id: string;
+  name: string;
+  url: string;
+}
+
+const SHORTCUTS_KEY = "ascii-animals:shortcuts";
+const DEFAULT_SHORTCUTS: Shortcut[] = [
+  { id: "github", name: "GitHub", url: "https://github.com/" },
+  { id: "youtube", name: "YouTube", url: "https://www.youtube.com/" },
+  { id: "pinterest", name: "Pinterest", url: "https://www.pinterest.com/" },
+  { id: "spotify", name: "Spotify", url: "https://open.spotify.com/" },
+];
+
+function readShortcuts(): Shortcut[] {
+  try {
+    const raw = localStorage.getItem(SHORTCUTS_KEY);
+    if (raw === null) return [...DEFAULT_SHORTCUTS];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [...DEFAULT_SHORTCUTS];
+    return parsed.filter((item): item is Shortcut =>
+      item && typeof item.id === "string" && typeof item.name === "string" &&
+      typeof item.url === "string" && /^https?:\\/\\//i.test(item.url)
+    ).slice(0, 12);
+  } catch {
+    return [...DEFAULT_SHORTCUTS];
+  }
+}
+
+function saveShortcuts(items: Shortcut[]) {
+  try { localStorage.setItem(SHORTCUTS_KEY, JSON.stringify(items)); }
+  catch { /* Shortcuts still work for this page session. */ }
+}
+
+function safeShortcutUrl(value: string): string | null {
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A compact, editable row of saved website links below the search field. */
+export function mountShortcuts() {
+  const host = document.querySelector<HTMLElement>(".shortcuts");
+  const list = host?.querySelector<HTMLElement>(".shortcut-list");
+  const add = host?.querySelector<HTMLButtonElement>(".shortcut-add");
+  if (!host || !list || !add) return;
+
+  let shortcuts = readShortcuts();
+
+  function render() {
+    list.replaceChildren();
+    shortcuts.forEach((item) => {
+      const tile = document.createElement("div");
+      tile.className = "shortcut-tile";
+
+      const link = document.createElement("a");
+      link.className = "shortcut-link";
+      link.href = item.url;
+      link.title = item.name;
+      link.setAttribute("aria-label", item.name);
+      const icon = document.createElement("span");
+      icon.className = "shortcut-icon";
+      icon.textContent = item.name.trim().charAt(0).toUpperCase() || "?";
+      const label = document.createElement("span");
+      label.className = "shortcut-name";
+      label.textContent = item.name;
+      link.append(icon, label);
+
+      const actions = document.createElement("div");
+      actions.className = "shortcut-actions";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.textContent = "Edit";
+      edit.setAttribute("aria-label", `Edit ${item.name}`);
+      edit.addEventListener("click", () => {
+        const name = window.prompt("Shortcut name", item.name)?.trim();
+        if (!name) return;
+        const enteredUrl = window.prompt("Website URL", item.url);
+        if (enteredUrl === null) return;
+        const url = safeShortcutUrl(enteredUrl);
+        if (!url) { window.alert("Enter a valid website address starting with http:// or https://."); return; }
+        shortcuts = shortcuts.map((s) => s.id === item.id ? { ...s, name, url } : s);
+        saveShortcuts(shortcuts);
+        render();
+      });
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "×";
+      remove.setAttribute("aria-label", `Delete ${item.name}`);
+      remove.addEventListener("click", () => {
+        shortcuts = shortcuts.filter((s) => s.id !== item.id);
+        saveShortcuts(shortcuts);
+        render();
+      });
+      actions.append(edit, remove);
+      tile.append(link, actions);
+      list.append(tile);
+    });
+    add.disabled = shortcuts.length >= 12;
+  }
+
+  add.addEventListener("click", () => {
+    if (shortcuts.length >= 12) return;
+    const name = window.prompt("Shortcut name");
+    if (!name?.trim()) return;
+    const enteredUrl = window.prompt("Website URL (include https://)");
+    if (enteredUrl === null) return;
+    const url = safeShortcutUrl(enteredUrl);
+    if (!url) { window.alert("Enter a valid website address starting with http:// or https://."); return; }
+    shortcuts.push({ id: `shortcut-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, name: name.trim(), url });
+    saveShortcuts(shortcuts);
+    render();
+  });
+
+  render();
+}
