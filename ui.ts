@@ -44,7 +44,6 @@ export function mountComposer() {
     ecosia: "ecosia.org",
     bing: "bing.com",
     yahoo: "yahoo.com",
-    brave: "search.brave.com",
   };
   const updateEngineLogo = () => {
     let engine = "google";
@@ -65,7 +64,6 @@ export function mountComposer() {
     ecosia: "https://www.ecosia.org/search?q=",
     bing: "https://www.bing.com/search?q=",
     yahoo: "https://search.yahoo.com/search?p=",
-    brave: "https://search.brave.com/search?q=",
   };
   const suggestions = document.createElement("div");
   suggestions.className = "search-suggestions";
@@ -112,12 +110,35 @@ export function mountComposer() {
     requestController?.abort();
     requestController = new AbortController();
     try {
-      // Google provides the autocomplete feed; submitted searches still use the engine selected in Tweaks.
-      const url = `https://suggestqueries.google.com/complete/search?client=firefox&q=${encodeURIComponent(query)}`;
+      let engine = "google";
+      try { engine = localStorage.getItem("ascii-animals:search-engine") || "google"; }
+      catch { /* Google is the fallback when storage is unavailable. */ }
+      const encoded = encodeURIComponent(query);
+      const suggestionUrls: Record<string, string> = {
+        google: `https://suggestqueries.google.com/complete/search?client=firefox&q=${encoded}`,
+        duckduckgo: `https://duckduckgo.com/ac/?q=${encoded}&type=list`,
+        ecosia: `https://ac.ecosia.org/autocomplete?q=${encoded}&type=list`,
+        bing: `https://www.bing.com/osjson.aspx?query=${encoded}&language=en`,
+        yahoo: `https://search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas_sfp&command=${encoded}`,
+      };
+      const url = suggestionUrls[engine] || suggestionUrls.google;
       const response = await fetch(url, { signal: requestController.signal });
       if (!response.ok) throw new Error("Suggestion request failed");
-      const data = await response.json() as [string, string[]];
-      if (prompt.value.trim() === query) renderSuggestions(data[1] || []);
+      const data = await response.json() as unknown;
+      let items: string[] = [];
+      if (Array.isArray(data)) {
+        if (Array.isArray(data[1])) items = data[1].filter((item): item is string => typeof item === "string");
+        else if (data.length && typeof data[0] === "object" && data[0] !== null) {
+          items = data.map((item) => {
+            const entry = item as { phrase?: unknown; query?: unknown; key?: unknown };
+            return [entry.phrase, entry.query, entry.key].find((value): value is string => typeof value === "string") || "";
+          }).filter(Boolean);
+        }
+      } else if (data && typeof data === "object" && "gossip" in data) {
+        const gossip = (data as { gossip?: { results?: Array<{ key?: string }> } }).gossip;
+        items = gossip?.results?.map((item) => item.key || "").filter(Boolean) || [];
+      }
+      if (prompt.value.trim() === query) renderSuggestions(items);
     } catch (error) {
       if ((error as Error).name !== "AbortError") closeSuggestions();
     }
