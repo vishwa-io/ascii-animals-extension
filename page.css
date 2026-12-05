@@ -325,12 +325,19 @@ svg { display: block; }
 
 /* ── Chrome-style website shortcuts ─────────────────────────── */
 .shortcuts {
+  transition: opacity 160ms ease, transform 160ms ease;
   display: flex;
   justify-content: center;
   align-items: flex-start;
   width: min(760px, calc(100vw - 32px));
   margin: 22px auto 0;
   color: #f4f5fa;
+}
+.stage.search-focused .shortcuts {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
 }
 .shortcut-list {
   display: flex;
