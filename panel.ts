@@ -109,7 +109,7 @@ export function mountTweakPanel<T extends Knobs>(
   engine: Tunable<T>,
   defaults: T,
   groups: (kit: ControlKit<T>) => [string, Control[]][],
-  { storageKey = "tweaks", onChange }: { storageKey?: string; onChange?: () => void } = {},
+  { storageKey = "tweaks", onChange, onThemeChange }: { storageKey?: string; onChange?: () => void; onThemeChange?: (theme: "light" | "dark") => void } = {},
 ) {
   const t = engine.tuning;
   const saved = load<T>(storageKey);
@@ -210,6 +210,34 @@ export function mountTweakPanel<T extends Knobs>(
   nameRow.append(nameLabel, nameInput);
   personalSection.append(nameRow);
   body.append(personalSection);
+
+  // Global appearance preference shared by every animal.
+  const themeSection = el("section", "tweaks-group");
+  themeSection.append(el("h3", "", "Appearance"));
+  const themeRow = el("div", "tweaks-row search-engine-row");
+  const themeLabel = el("label", "tweaks-label", "Theme");
+  themeLabel.htmlFor = "page-theme";
+  const themeSelect = el("select", "tweaks-select");
+  themeSelect.id = "page-theme";
+  themeSelect.setAttribute("aria-label", "Theme");
+  for (const [value, label] of [["dark", "Dark"], ["light", "Light"]]) {
+    const option = el("option", "", label);
+    option.value = value;
+    themeSelect.append(option);
+  }
+  const THEME_KEY = "ascii-animals:theme";
+  let currentTheme: "light" | "dark" = "dark";
+  try { currentTheme = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark"; } catch { /* Dark by default. */ }
+  themeSelect.value = currentTheme;
+  themeSelect.addEventListener("change", () => {
+    currentTheme = themeSelect.value as "light" | "dark";
+    try { localStorage.setItem(THEME_KEY, currentTheme); } catch { /* Applies for this visit. */ }
+    document.documentElement.dataset.theme = currentTheme;
+    onThemeChange?.(currentTheme);
+  });
+  themeRow.append(themeLabel, themeSelect);
+  themeSection.append(themeRow);
+  body.append(themeSection);
 
   // Search engine preference is a page-level setting, shown first in Tweaks.
   const searchSection = el("section", "tweaks-group");
