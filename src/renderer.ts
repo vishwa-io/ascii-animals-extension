@@ -25,7 +25,7 @@ interface Palette {
 }
 
 const PALETTES: Record<Theme, Palette> = {
-  light: { background: [224, 228, 224], grid: [54, 65, 69, 0.055], trailAlpha: 0.58, ink: [54, 61, 66] },
+  light: { background: [158, 164, 158], grid: [38, 48, 48, 0.075], trailAlpha: 0.68, ink: [35, 43, 44] },
   dark: { background: [6, 7, 12], grid: [255, 255, 255, 0.055], trailAlpha: 0.85, ink: [150, 160, 200] },
 };
 
@@ -270,13 +270,13 @@ export class AsciiRenderer {
   /** Rebuild cached colours and the background after a theme, animal, hue or grid change. */
   restyle() {
     const lightBackgrounds: Record<string, RGB> = {
-      koi: [202, 216, 218],
-      jellyfish: [207, 215, 220],
-      crabs: [211, 213, 205],
-      butterflies: [224, 228, 224],
-      dragonflies: [218, 225, 216],
-      frogs: [216, 224, 215],
-      cranes: [226, 225, 219],
+      koi: [111, 137, 145],
+      jellyfish: [119, 143, 153],
+      crabs: [151, 145, 130],
+      butterflies: [158, 164, 158],
+      dragonflies: [143, 154, 140],
+      frogs: [132, 151, 132],
+      cranes: [166, 163, 151],
     };
     this.palette = this.theme === "light"
       ? { ...PALETTES.light, background: lightBackgrounds[this.animal?.key ?? ""] ?? PALETTES.light.background }
