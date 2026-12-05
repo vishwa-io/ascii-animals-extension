@@ -384,19 +384,25 @@ svg { display: block; }
   z-index: 4;
 }
 .shortcut-menu-button {
-  width: 25px;
-  height: 25px;
+  width: 22px;
+  height: 26px;
   display: grid;
   place-items: center;
   padding: 0 0 5px;
   border: 0;
-  border-radius: 50%;
-  background: rgba(18,20,29,0.72);
+  border-radius: 0;
+  background: transparent;
   color: white;
   font-size: 21px;
   line-height: 1;
   opacity: 0;
   cursor: pointer;
+}
+.shortcut-menu-button:hover,
+.shortcut-menu-button:focus-visible,
+.shortcut-menu-button[aria-expanded="true"] {
+  background: transparent;
+  outline: none;
 }
 .shortcut-tile:hover .shortcut-menu-button,
 .shortcut-tile:focus-within .shortcut-menu-button,
