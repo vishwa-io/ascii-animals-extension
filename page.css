@@ -740,3 +740,38 @@ svg { display: block; }
 @media (prefers-reduced-motion: reduce) {
   .glass, .choices .thumb, .choices button, .send, .pill, .icon-btn { transition: none; }
 }
+
+
+/* ── Search autocomplete ───────────────────────────────────── */
+.search-suggestions {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: rgba(28, 28, 30, 0.96);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.search-suggestions[hidden] { display: none; }
+.search-suggestion {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dia-text, #ececec);
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.search-suggestion:hover, .search-suggestion.is-active {
+  background: rgba(255, 255, 255, 0.09);
+}
