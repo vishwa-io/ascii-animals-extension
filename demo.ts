@@ -1,6 +1,6 @@
 import { mountTweakPanel, type Control, type ControlKit } from "./panel";
 import { ANIMAL_KEYS, ANIMALS, AnimalEngine, SHARED_CONTROLS, type AnimalKey, type KnobSpec, type Tuning } from "./src";
-import { mountChoices, mountComposer, mountGreeting } from "./ui";
+import { mountChoices, mountComposer, mountGreeting, mountShortcuts } from "./ui";
 
 /**
  * Prefix for everything this app keeps in localStorage. It shares a domain with the older
@@ -76,4 +76,5 @@ mountChoices(
 );
 
 mountComposer();
+mountShortcuts();
 mountGreeting("Stephen");
