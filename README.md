@@ -73,3 +73,20 @@ The app keeps its settings in localStorage under `ascii-animals:` keys, so it do
 the butterflies app's on the same domain.
 
 Built on the engine and renderer from [ascii-sharks](https://github.com/stackedlol/ascii-sharks). MIT
+
+
+## Chrome New Tab extension
+
+This repository can also be loaded as a Chrome extension. The original scene, seven animals, animation engine, animal selector, Tweaks panel, glass composer, and saved settings are kept; the extension only replaces Chrome's New Tab page with this existing app.
+
+### Build and install locally
+
+1. Install dependencies: `npm install`
+2. Build the extension: `npm run build`
+3. Open `chrome://extensions` in Chrome and turn on **Developer mode**.
+4. Choose **Load unpacked** and select this repository's `dist` folder.
+5. Open a new tab to see ASCII Animals.
+
+After changing the source, run `npm run build` again and click **Reload** on the extension card in `chrome://extensions`.
+
+The original MIT license and attribution are retained.
