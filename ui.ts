@@ -137,7 +137,7 @@ function readShortcuts(): Shortcut[] {
     if (!Array.isArray(parsed)) return [...DEFAULT_SHORTCUTS];
     return parsed.filter((item): item is Shortcut =>
       item && typeof item.id === "string" && typeof item.name === "string" &&
-      typeof item.url === "string" && /^https?:\\/\\//i.test(item.url)
+      typeof item.url === "string" && /^https?:\/\//i.test(item.url)
     ).slice(0, 12);
   } catch {
     return [...DEFAULT_SHORTCUTS];
