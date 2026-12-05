@@ -25,7 +25,10 @@ try {
 let animal: AnimalKey = isAnimal(params.get("animal")) ? (params.get("animal") as AnimalKey) : isAnimal(saved) ? saved : "butterflies";
 
 // Dark mode only: every animal is tuned to glow on black.
-const engine = new AnimalEngine(document.querySelector("canvas")!, { animal, count, theme: "dark" });
+let pageTheme: "light" | "dark" = "dark";
+try { pageTheme = localStorage.getItem(STORE + "theme") === "light" ? "light" : "dark"; } catch { /* Dark by default. */ }
+document.documentElement.dataset.theme = pageTheme;
+const engine = new AnimalEngine(document.querySelector("canvas")!, { animal, count, theme: pageTheme });
 
 // ── tweak panel: shared Movement and Look knobs around the animal's own ──
 
@@ -51,7 +54,7 @@ function controlsFor(key: AnimalKey) {
   };
 }
 
-let tweaks = mountTweakPanel(engine, ANIMALS[animal].defaults, controlsFor(animal), { storageKey: storageKey(animal) });
+let tweaks = mountTweakPanel(engine, ANIMALS[animal].defaults, controlsFor(animal), { storageKey: storageKey(animal), onThemeChange: (theme) => { pageTheme = theme; engine.setTheme(theme); } });
 
 // Open in two tabs? When the other one saves tweaks for this animal, reload, so this tab never
 // writes its stale settings back over the newer ones.
