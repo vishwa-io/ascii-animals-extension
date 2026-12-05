@@ -255,7 +255,7 @@ export function mountShortcuts() {
       icon.className = "shortcut-icon";
       try {
         const site = new URL(item.url);
-        icon.src = `https://www.google.com/s2/favicons?domain_url=${encodeURIComponent(site.origin)}&sz=64`;
+        icon.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(site.hostname)}&sz=64`;
       } catch {
         icon.remove();
       }
