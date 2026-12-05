@@ -183,6 +183,41 @@ export function mountTweakPanel<T extends Knobs>(
   const opener = el("button", "tweaks-open glass");
   opener.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Tweaks</span>`;
 
+  // Search engine preference is a page-level setting, shown first in Tweaks.
+  const searchSection = el("section", "tweaks-group");
+  searchSection.append(el("h3", "", "Search"));
+  const searchRow = el("div", "tweaks-row search-engine-row");
+  const searchLabel = el("label", "tweaks-label", "Search engine");
+  searchLabel.htmlFor = "search-engine";
+  const searchSelect = el("select", "tweaks-select");
+  searchSelect.id = "search-engine";
+  searchSelect.setAttribute("aria-label", "Search engine");
+  const searchEngines = [
+    ["google", "Google"], ["duckduckgo", "DuckDuckGo"], ["ecosia", "Ecosia"],
+    ["bing", "Bing"], ["yahoo", "Yahoo"], ["brave", "Brave Search"],
+  ];
+  for (const [value, label] of searchEngines) {
+    const option = el("option", "", label);
+    option.value = value;
+    searchSelect.append(option);
+  }
+  const SEARCH_ENGINE_KEY = "ascii-animals:search-engine";
+  let currentSearchEngine = "google";
+  try {
+    const stored = localStorage.getItem(SEARCH_ENGINE_KEY);
+    if (searchEngines.some(([value]) => value === stored)) currentSearchEngine = stored!;
+  } catch {
+    // Google remains the default if storage is unavailable.
+  }
+  searchSelect.value = currentSearchEngine;
+  searchSelect.addEventListener("change", () => {
+    try { localStorage.setItem(SEARCH_ENGINE_KEY, searchSelect.value); }
+    catch { /* The selected engine still applies for this visit. */ }
+  });
+  searchRow.append(searchLabel, searchSelect);
+  searchSection.append(searchRow);
+  body.append(searchSection);
+
   const refreshers: (() => void)[] = [];
   const refreshAll = () => refreshers.forEach((r) => r());
 
