@@ -254,8 +254,11 @@ function drawKoi(f: Koi, pen: Pen, flock: Flock<Koi>) {
   const variety = VARIETIES[f.variety];
   const seed = f.id * 1.37;
   // On paper, pure white vanishes: use a pearly grey there so the white still reads.
-  const white: RGB = pen.theme === "light" ? [222, 217, 206] : WHITE;
-  const fin: RGB = pen.theme === "light" ? [206, 196, 182] : FIN;
+  const white: RGB = pen.theme === "light" ? [190, 193, 183] : WHITE;
+  const fin: RGB = pen.theme === "light" ? [151, 169, 168] : FIN;
+  const red: RGB = pen.theme === "light" ? [255, 91, 65] : RED;
+  const gold: RGB = pen.theme === "light" ? [255, 194, 62] : GOLD;
+  const orange: RGB = pen.theme === "light" ? [255, 132, 54] : ORANGE;
 
   // The rendered spine: the sim spine plus a travelling wave that grows toward the tail.
   const spine = new Float32Array(NODES * 2);
@@ -336,7 +339,7 @@ function drawKoi(f: Koi, pen: Pen, flock: Flock<Koi>) {
     const across = aa / w;
     switch (variety) {
       case "kohaku":
-        return patch && s < 0.8 ? ink(out, ...RED) : ink(out, ...white);
+        return patch && s < 0.8 ? ink(out, ...red) : ink(out, ...white);
       case "sanke":
         if (hash3(Math.round(s * 30), Math.round(a * 60), f.id) > 0.9 && s > 0.15) return ink(out, ...BLACK, INK_DARK);
         return patch && s < 0.8 ? ink(out, ...RED) : ink(out, ...white);
@@ -344,10 +347,10 @@ function drawKoi(f: Koi, pen: Pen, flock: Flock<Koi>) {
         if (blotch(s, a, seed + 4) > 0.55) return ink(out, ...white);
         return patch ? ink(out, ...RED) : ink(out, ...BLACK, INK_DARK, "%#");
       case "ogon":
-        return ink(out, ...GOLD, INK_SHIMMER);
+        return ink(out, ...gold, INK_SHIMMER);
       default:
         // Chagoi.
-        return ink(out, ORANGE[0] * (1 - 0.15 * across), ORANGE[1] * (1 - 0.15 * across), ORANGE[2], INK_SHIMMER);
+        return ink(out, orange[0] * (1 - 0.15 * across), orange[1] * (1 - 0.15 * across), orange[2], INK_SHIMMER);
     }
   });
 
