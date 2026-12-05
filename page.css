@@ -744,11 +744,13 @@ svg { display: block; }
 
 /* ── Search autocomplete ───────────────────────────────────── */
 .search-suggestions {
-  position: static;
-  z-index: 1;
+  position: relative;
+  z-index: 2;
   width: 100%;
   box-sizing: border-box;
-  margin-top: -8px;
+  max-height: min(280px, 36vh);
+  overflow-y: auto;
+  margin-top: 10px;
   padding: 8px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 18px;
