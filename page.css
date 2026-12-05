@@ -163,6 +163,11 @@ svg { display: block; }
   left: 50%;
   translate: -50% -50%;
 }
+/* Keep the search field anchored when autocomplete expands below it. */
+.stage.suggestions-open {
+  top: 30%;
+  translate: -50% 0;
+}
 .masthead {
   position: absolute;
   bottom: 100%;
