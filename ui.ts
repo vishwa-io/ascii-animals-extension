@@ -70,7 +70,7 @@ export function mountComposer() {
   suggestions.setAttribute("role", "listbox");
   suggestions.setAttribute("aria-label", "Search suggestions");
   suggestions.hidden = true;
-  form.append(suggestions);
+  form.after(suggestions);
   let suggestionItems: string[] = [];
   let activeSuggestion = -1;
   let debounceTimer: ReturnType<typeof setTimeout> | undefined;
