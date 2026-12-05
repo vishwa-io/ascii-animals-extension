@@ -242,7 +242,13 @@ svg { display: block; }
     var(--glass-shadow);
 }
 .composer-field { display: flex; align-items: center; gap: 10px; }
-.composer-search { flex: none; margin-top: 4px; color: var(--dia-muted); }
+.composer-engine-logo {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  object-fit: contain;
+  border-radius: 4px;
+}
 .composer input[type="search"] {
   flex: 1;
   min-width: 0;
