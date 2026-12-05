@@ -183,6 +183,34 @@ export function mountTweakPanel<T extends Knobs>(
   const opener = el("button", "tweaks-open glass");
   opener.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Tweaks</span>`;
 
+  // Personal greeting name, placed above Search in Tweaks.
+  const PERSONAL_NAME_KEY = "ascii-animals:name";
+  const personalSection = el("section", "tweaks-group");
+  personalSection.append(el("h3", "", "Personalize"));
+  const nameRow = el("div", "tweaks-row search-engine-row");
+  const nameLabel = el("label", "tweaks-label", "Your name");
+  nameLabel.htmlFor = "personal-name";
+  const nameInput = el("input", "tweaks-select");
+  nameInput.id = "personal-name";
+  nameInput.type = "text";
+  nameInput.maxLength = 32;
+  nameInput.autocomplete = "nickname";
+  nameInput.setAttribute("aria-label", "Your name");
+  try {
+    nameInput.value = localStorage.getItem(PERSONAL_NAME_KEY) || "Stephen";
+  } catch {
+    nameInput.value = "Stephen";
+  }
+  nameInput.addEventListener("change", () => {
+    const name = nameInput.value.trim().slice(0, 32) || "Stephen";
+    nameInput.value = name;
+    try { localStorage.setItem(PERSONAL_NAME_KEY, name); } catch { /* Name applies for this visit. */ }
+    window.dispatchEvent(new CustomEvent("ascii-animals:name-change"));
+  });
+  nameRow.append(nameLabel, nameInput);
+  personalSection.append(nameRow);
+  body.append(personalSection);
+
   // Search engine preference is a page-level setting, shown first in Tweaks.
   const searchSection = el("section", "tweaks-group");
   searchSection.append(el("h3", "", "Search"));
