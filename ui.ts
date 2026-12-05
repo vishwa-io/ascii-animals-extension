@@ -30,6 +30,35 @@ export function mountComposer() {
   const form = document.querySelector<HTMLFormElement>(".composer")!;
   const prompt = form.querySelector<HTMLInputElement>('input[name="prompt"]')!;
   const send = form.querySelector<HTMLButtonElement>(".send")!;
+  const searchIcon = form.querySelector<SVGElement>(".composer-search");
+  const engineLogo = document.createElement("img");
+  engineLogo.className = "composer-engine-logo";
+  engineLogo.alt = "";
+  engineLogo.setAttribute("aria-hidden", "true");
+  engineLogo.width = 20;
+  engineLogo.height = 20;
+  searchIcon?.replaceWith(engineLogo);
+  const engineDomains: Record<string, string> = {
+    google: "google.com",
+    duckduckgo: "duckduckgo.com",
+    ecosia: "ecosia.org",
+    bing: "bing.com",
+    yahoo: "yahoo.com",
+    brave: "search.brave.com",
+  };
+  const updateEngineLogo = () => {
+    let engine = "google";
+    try { engine = localStorage.getItem("ascii-animals:search-engine") || "google"; }
+    catch { /* Google is the fallback when storage is unavailable. */ }
+    const domain = engineDomains[engine] || engineDomains.google;
+    engineLogo.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+    engineLogo.title = engine;
+  };
+  updateEngineLogo();
+  window.addEventListener("ascii-animals:search-engine-change", updateEngineLogo);
+  window.addEventListener("storage", (event) => {
+    if (event.key === "ascii-animals:search-engine") updateEngineLogo();
+  });
   const engines: Record<string, string> = {
     google: "https://www.google.com/search?q=",
     duckduckgo: "https://duckduckgo.com/?q=",
