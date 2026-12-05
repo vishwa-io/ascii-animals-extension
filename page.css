@@ -788,3 +788,49 @@ svg { display: block; }
 .search-suggestion:hover, .search-suggestion.is-active {
   background: rgba(255, 255, 255, 0.09);
 }
+
+
+/* ── Light appearance ───────────────────────────────────────── */
+[data-theme="light"] .greeting { color: #202333; }
+[data-theme="light"] .composer {
+  --dia-text: #202333;
+  --dia-muted: #737987;
+  --glass-rim: rgba(255,255,255,.9);
+  --glass-rim-low: rgba(40,48,70,.08);
+  --glass-sheen: rgba(255,255,255,.5);
+  background: linear-gradient(135deg, rgba(255,255,255,.78), rgba(255,255,255,.48));
+  border-color: rgba(65,75,100,.16);
+}
+[data-theme="light"] .composer:focus-within {
+  border-color: rgba(42,95,230,.35);
+  box-shadow: inset 1px 1px 0 var(--glass-rim), 0 0 0 3px rgba(42,95,230,.10), var(--glass-shadow);
+}
+[data-theme="light"] .pill { color: #535b6c; border-color: rgba(40,48,70,.14); }
+[data-theme="light"] .pill:hover { background: rgba(40,48,70,.06); color: #202333; }
+[data-theme="light"] .icon-btn { color: #687083; }
+[data-theme="light"] .icon-btn:hover { background: rgba(40,48,70,.07); color: #202333; }
+[data-theme="light"] .send { background: #e2e6ef; color: #263044; }
+[data-theme="light"] .send:hover:not(:disabled) { background: #263044; color: #fff; }
+[data-theme="light"] .send:disabled { background: #e9ebf0; color: #a0a6b2; }
+[data-theme="light"] .shortcuts { color: #263044; }
+[data-theme="light"] .shortcut-link { color: #263044; }
+[data-theme="light"] .shortcut-link:hover,
+[data-theme="light"] .shortcut-add:hover { background: rgba(40,48,70,.07); }
+[data-theme="light"] .shortcut-name { color: rgba(32,35,51,.88); }
+[data-theme="light"] .shortcut-add { color: rgba(32,35,51,.88); }
+[data-theme="light"] .shortcut-add > span:first-child { background: rgba(255,255,255,.86); color: #263044; box-shadow: 0 2px 12px rgba(30,40,70,.12); }
+[data-theme="light"] .shortcut-menu-button { color: #263044; }
+[data-theme="light"] .shortcut-menu-items { background: #fff; border-color: rgba(40,48,70,.14); box-shadow: 0 8px 24px rgba(30,40,70,.16); }
+[data-theme="light"] .shortcut-menu-items button { color: #263044; }
+[data-theme="light"] .shortcut-menu-items button:hover { background: rgba(40,48,70,.07); }
+[data-theme="light"] .shortcut-dialog { background: #fff; color: #202333; border-color: rgba(40,48,70,.14); box-shadow: 0 12px 36px rgba(30,40,70,.2); }
+[data-theme="light"] .shortcut-dialog-label { color: #596174; }
+[data-theme="light"] .shortcut-dialog-input { background: #f7f8fb; color: #202333; border-color: #c8ceda; border-bottom-color: #4778dc; }
+[data-theme="light"] .shortcut-cancel { border-color: #b7bfce; color: #475166; }
+[data-theme="light"] .tweaks-open { color: #39445a; }
+[data-theme="light"] .tweaks-select { background: rgba(255,255,255,.7); }
+[data-theme="light"] .tweaks-tip { background: rgba(255,255,255,.96); }
+[data-theme="light"] .search-suggestions { background: rgba(255,255,255,.92); border-color: rgba(40,48,70,.14); color: #202333; }
+[data-theme="light"] .search-suggestion { color: #30394d; }
+[data-theme="light"] .search-suggestion:hover,
+[data-theme="light"] .search-suggestion[aria-selected="true"] { background: rgba(42,95,230,.1); }
