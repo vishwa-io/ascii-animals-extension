@@ -2,6 +2,9 @@ import { mountTweakPanel, type Control, type ControlKit } from "./panel";
 import { ANIMAL_KEYS, ANIMALS, AnimalEngine, SHARED_CONTROLS, type AnimalKey, type KnobSpec, type Tuning } from "./src";
 import { mountChoices, mountComposer, mountGreeting, mountShortcuts } from "./ui";
 
+// Only Chromium can run the SVG filter inside backdrop-filter; other browsers use frosted glass.
+if (/Chrome\//.test(navigator.userAgent)) document.documentElement.classList.add("liquid");
+
 /**
  * Prefix for everything this app keeps in localStorage. It shares a domain with the older
  * butterflies app (Pocket Studio, /butterflies-app), which uses bare "tweaks" and "animal".
