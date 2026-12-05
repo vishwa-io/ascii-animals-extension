@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "ASCII Animals — New Tab",
+  "name": "ASCII",
   "version": "1.0.0",
-  "description": "A living ASCII animal scene on every new tab.",
+  "description": "A minimal new tab with animated ASCII animals, search, and shortcuts.",
   "chrome_url_overrides": {
     "newtab": "index.html"
   },
@@ -15,5 +15,10 @@
     "https://ac.ecosia.org/*",
     "https://www.bing.com/*",
     "https://search.yahoo.com/*"
-  ]
+  ],
+  "icons": {
+    "16": "logos/icon16.png",
+    "48": "logos/icon48.png",
+    "128": "logos/icon128.png"
+  }
 }
