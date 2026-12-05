@@ -67,15 +67,97 @@ export function mountComposer() {
     yahoo: "https://search.yahoo.com/search?p=",
     brave: "https://search.brave.com/search?q=",
   };
+  const suggestions = document.createElement("div");
+  suggestions.className = "search-suggestions";
+  suggestions.setAttribute("role", "listbox");
+  suggestions.setAttribute("aria-label", "Search suggestions");
+  suggestions.hidden = true;
+  form.append(suggestions);
+  let suggestionItems: string[] = [];
+  let activeSuggestion = -1;
+  let debounceTimer: ReturnType<typeof setTimeout> | undefined;
+  let requestController: AbortController | undefined;
+
+  const closeSuggestions = () => {
+    suggestions.hidden = true;
+    suggestions.replaceChildren();
+    suggestionItems = [];
+    activeSuggestion = -1;
+    prompt.removeAttribute("aria-activedescendant");
+  };
+  const chooseSuggestion = (value: string) => {
+    prompt.value = value;
+    fit();
+    closeSuggestions();
+    form.requestSubmit();
+  };
+  const renderSuggestions = (items: string[]) => {
+    suggestionItems = items.slice(0, 8);
+    activeSuggestion = -1;
+    suggestions.replaceChildren();
+    for (const [index, value] of suggestionItems.entries()) {
+      const option = document.createElement("button");
+      option.type = "button";
+      option.className = "search-suggestion";
+      option.setAttribute("role", "option");
+      option.id = `search-suggestion-${index}`;
+      option.textContent = value;
+      option.addEventListener("pointerdown", (event) => event.preventDefault());
+      option.addEventListener("click", () => chooseSuggestion(value));
+      suggestions.append(option);
+    }
+    suggestions.hidden = suggestionItems.length === 0;
+  };
+  const loadSuggestions = async (query: string) => {
+    requestController?.abort();
+    requestController = new AbortController();
+    try {
+      // Google provides the autocomplete feed; submitted searches still use the engine selected in Tweaks.
+      const url = `https://suggestqueries.google.com/complete/search?client=firefox&q=${encodeURIComponent(query)}`;
+      const response = await fetch(url, { signal: requestController.signal });
+      if (!response.ok) throw new Error("Suggestion request failed");
+      const data = await response.json() as [string, string[]];
+      if (prompt.value.trim() === query) renderSuggestions(data[1] || []);
+    } catch (error) {
+      if ((error as Error).name !== "AbortError") closeSuggestions();
+    }
+  };
   const fit = () => (send.disabled = prompt.value.trim() === "");
-  prompt.addEventListener("input", fit);
+  prompt.addEventListener("input", () => {
+    fit();
+    const query = prompt.value.trim();
+    clearTimeout(debounceTimer);
+    if (query.length < 2) {
+      requestController?.abort();
+      closeSuggestions();
+      return;
+    }
+    debounceTimer = setTimeout(() => void loadSuggestions(query), 220);
+  });
   if (matchMedia("(hover: hover) and (pointer: fine)").matches) prompt.focus({ preventScroll: true });
   prompt.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.isComposing) {
+    if (e.key === "ArrowDown" && suggestionItems.length) {
       e.preventDefault();
-      form.requestSubmit();
-    }
+      activeSuggestion = (activeSuggestion + 1) % suggestionItems.length;
+    } else if (e.key === "ArrowUp" && suggestionItems.length) {
+      e.preventDefault();
+      activeSuggestion = (activeSuggestion - 1 + suggestionItems.length) % suggestionItems.length;
+    } else if (e.key === "Escape") {
+      closeSuggestions();
+      return;
+    } else if (e.key === "Enter" && !e.isComposing) {
+      e.preventDefault();
+      if (activeSuggestion >= 0) chooseSuggestion(suggestionItems[activeSuggestion]);
+      else form.requestSubmit();
+      return;
+    } else return;
+    [...suggestions.children].forEach((node, index) => {
+      node.classList.toggle("is-active", index === activeSuggestion);
+      node.setAttribute("aria-selected", String(index === activeSuggestion));
+    });
+    if (activeSuggestion >= 0) prompt.setAttribute("aria-activedescendant", `search-suggestion-${activeSuggestion}`);
   });
+  prompt.addEventListener("blur", () => setTimeout(closeSuggestions, 120));
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const query = prompt.value.trim();
