@@ -185,8 +185,8 @@ svg { display: block; }
   position: relative;
   width: 76px;
   aspect-ratio: 159 / 129;
-  -webkit-mask: url(/dia-logo.png) center / contain no-repeat;
-  mask: url(/dia-logo.png) center / contain no-repeat;
+  -webkit-mask: url(./dia-logo.png) center / contain no-repeat;
+  mask: url(./dia-logo.png) center / contain no-repeat;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02));
   -webkit-backdrop-filter: blur(6px) saturate(160%);
   backdrop-filter: blur(6px) saturate(160%);
@@ -196,7 +196,7 @@ svg { display: block; }
   content: "";
   position: absolute;
   inset: 0;
-  background: url(/dia-logo.png) center / contain no-repeat;
+  background: url(./dia-logo.png) center / contain no-repeat;
   opacity: var(--logo-texture);
 }
 .greeting {
