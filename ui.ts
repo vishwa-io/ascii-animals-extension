@@ -157,7 +157,11 @@ export function mountComposer() {
     }
     debounceTimer = setTimeout(() => void loadSuggestions(query), 220);
   });
-  if (matchMedia("(hover: hover) and (pointer: fine)").matches) prompt.focus({ preventScroll: true });
+  prompt.addEventListener("focus", () => document.querySelector(".stage")?.classList.add("search-focused"));
+  prompt.addEventListener("blur", () => {
+    document.querySelector(".stage")?.classList.remove("search-focused");
+    setTimeout(closeSuggestions, 120);
+  });
   prompt.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" && suggestionItems.length) {
       e.preventDefault();
@@ -180,7 +184,6 @@ export function mountComposer() {
     });
     if (activeSuggestion >= 0) prompt.setAttribute("aria-activedescendant", `search-suggestion-${activeSuggestion}`);
   });
-  prompt.addEventListener("blur", () => setTimeout(closeSuggestions, 120));
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const query = prompt.value.trim();
