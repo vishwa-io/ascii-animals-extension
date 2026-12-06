@@ -194,7 +194,7 @@ export function mountTweakPanel<T extends Knobs>(
   nameInput.id = "personal-name";
   nameInput.type = "text";
   nameInput.maxLength = 32;
-  nameInput.autocomplete = "nickname";
+  nameInput.setAttribute("autocomplete", "nickname");
   nameInput.setAttribute("aria-label", "Your name");
   try {
     nameInput.value = localStorage.getItem(PERSONAL_NAME_KEY) || "Stephen";
