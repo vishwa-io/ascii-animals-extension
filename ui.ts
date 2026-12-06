@@ -305,6 +305,10 @@ export function mountShortcuts() {
   const add = host?.querySelector<HTMLButtonElement>(".shortcut-add");
   if (!host || !list || !add) return;
 
+  // Keep narrowed references available inside the nested render callbacks.
+  const shortcutList = list;
+  const addButton = add;
+
   let shortcuts = readShortcuts();
   let editingId: string | null = null;
 
@@ -379,7 +383,7 @@ export function mountShortcuts() {
   });
 
   function render() {
-    list.replaceChildren();
+    shortcutList.replaceChildren();
     shortcuts.forEach((item) => {
       const tile = document.createElement("div");
       tile.className = "shortcut-tile";
@@ -439,16 +443,16 @@ export function mountShortcuts() {
         event.preventDefault();
         event.stopPropagation();
         const opening = menuItems.hidden;
-        list.querySelectorAll<HTMLElement>(".shortcut-menu-items").forEach((el) => { el.hidden = true; });
-        list.querySelectorAll<HTMLButtonElement>(".shortcut-menu-button").forEach((el) => el.setAttribute("aria-expanded", "false"));
+        shortcutList.querySelectorAll<HTMLElement>(".shortcut-menu-items").forEach((el) => { el.hidden = true; });
+        shortcutList.querySelectorAll<HTMLButtonElement>(".shortcut-menu-button").forEach((el) => el.setAttribute("aria-expanded", "false"));
         menuItems.hidden = !opening;
         menuButton.setAttribute("aria-expanded", String(opening));
       });
       menu.append(menuButton, menuItems);
       tile.append(link, menu);
-      list.append(tile);
+      shortcutList.append(tile);
     });
-    add.disabled = shortcuts.length >= 12;
+    addButton.disabled = shortcuts.length >= 12;
   }
 
   add.addEventListener("click", () => {
@@ -457,8 +461,8 @@ export function mountShortcuts() {
 
   document.addEventListener("click", (event) => {
     if (host.contains(event.target as Node)) return;
-    list.querySelectorAll<HTMLElement>(".shortcut-menu-items").forEach((el) => { el.hidden = true; });
-    list.querySelectorAll<HTMLButtonElement>(".shortcut-menu-button").forEach((el) => el.setAttribute("aria-expanded", "false"));
+    shortcutList.querySelectorAll<HTMLElement>(".shortcut-menu-items").forEach((el) => { el.hidden = true; });
+    shortcutList.querySelectorAll<HTMLButtonElement>(".shortcut-menu-button").forEach((el) => el.setAttribute("aria-expanded", "false"));
   });
 
   render();
