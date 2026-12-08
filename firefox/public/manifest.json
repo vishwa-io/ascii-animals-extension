@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "ASCII Animals",
+  "version": "1.0.0",
+  "description": "A minimal new tab with animated ASCII animals, search, and shortcuts.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "ascii-animals@vishwa-io.github.io",
+      "strict_min_version": "128.0"
+    }
+  },
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self' data: https://www.google.com https://*.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:;"
+  },
+  "host_permissions": [
+    "https://suggestqueries.google.com/*",
+    "https://duckduckgo.com/*",
+    "https://ac.ecosia.org/*",
+    "https://www.bing.com/*",
+    "https://search.yahoo.com/*"
+  ],
+  "icons": {
+    "16": "logos/icon16.png",
+    "48": "logos/icon48.png",
+    "128": "logos/icon128.png"
+  }
+}
